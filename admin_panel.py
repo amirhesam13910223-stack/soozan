@@ -560,6 +560,8 @@ def mgmt_action(mgmt_token, action):
 @bp.route("/manage/stepup/<mgmt_token>/<action>", methods=["GET", "POST"])
 def manage_stepup(mgmt_token, action):
     """صفحه کد ۶ رقمی برای عملیات‌ها — دقیقاً همان صفحه ورود پنل"""
+    if request.method == "POST" and not Security.rate_check(client_ip(), "manage_action"):
+        return "429", 429
     if action not in ("pause", "resume", "burn", "copy_id", "restore", "revoke_sessions", "edit_capacity", "edit_expiry", "edit_note", "edit_intro", "edit_end"):
         return redirect(url_for("admin_panel.manage_enter"))
     info = verify_mgmt_token(mgmt_token)
@@ -742,6 +744,8 @@ def _check_account_pw(user_row, password):
 
 @bp.route("/manage/restore/<mgmt_token>", methods=["GET", "POST"])
 def manage_restore_pw(mgmt_token):
+    if request.method == "POST" and not Security.rate_check(client_ip(), "manage_action"):
+        return "429", 429
     info = verify_mgmt_token(mgmt_token)
     if not info:
         return redirect(url_for("admin_panel.manage_enter"))
@@ -856,6 +860,8 @@ FORMS = {
 
 @bp.route("/manage/editform/<mgmt_token>/<action>", methods=["GET", "POST"])
 def manage_editform(mgmt_token, action):
+    if request.method == "POST" and not Security.rate_check(client_ip(), "manage_action"):
+        return "429", 429
     import traceback as _tb
     try:
         return _manage_editform_impl(mgmt_token, action)
@@ -1031,6 +1037,8 @@ def manage_otp_page():
 
 @bp.route("/manage/burn_pw/<mgmt_token>", methods=["GET", "POST"])
 def manage_burn_pw(mgmt_token):
+    if request.method == "POST" and not Security.rate_check(client_ip(), "manage_action"):
+        return "429", 429
     import traceback as _tb2
     try:
         return _manage_burn_pw_impl(mgmt_token)

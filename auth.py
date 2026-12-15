@@ -224,6 +224,8 @@ def register():
 @bp.route("/login/phone", methods=["GET", "POST"])
 def login_phone():
     """مرحله دوم ورود: کد یک‌بار مصرف (فعلاً دمو)"""
+    if request.method == "POST" and not Security.rate_check(client_ip(), "otp_verify"):
+        return "429", 429
     import time as _time
     pend = session.get("login_pending")
     if not pend:
@@ -331,6 +333,8 @@ def account_2fa():
 @require_auth
 def account_2fa_setup():
     """شروع راه‌اندازی 2FA — نمایش QR و کدهای پشتیبان"""
+    if request.method == "POST" and not Security.rate_check(client_ip(), "2fa"):
+        return "429", 429
     user_id = session["user_id"]
     
     if Auth.is_totp_enabled(user_id):
@@ -359,6 +363,8 @@ def account_2fa_setup():
 @require_auth
 def account_2fa_activate():
     """فعال‌سازی 2FA بعد از تأیید کد"""
+    if request.method == "POST" and not Security.rate_check(client_ip(), "2fa"):
+        return "429", 429
     user_id = session["user_id"]
     code = request.form.get("code", "").strip()
     
@@ -377,6 +383,8 @@ def account_2fa_activate():
 @require_auth
 def account_2fa_disable():
     """غیرفعال‌سازی 2FA"""
+    if request.method == "POST" and not Security.rate_check(client_ip(), "2fa"):
+        return "429", 429
     user_id = session["user_id"]
     ok, msg = Auth.disable_totp(user_id)
     return redirect("/account/2fa")

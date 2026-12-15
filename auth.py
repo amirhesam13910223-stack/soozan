@@ -106,11 +106,13 @@ def register_resend():
     if pend and pend.get("locked"): pend["tries"] = 4
     if not pend:
         return redirect("/register")
+    pend = dict(pend)
     pend["code"] = f"{secrets.randbelow(1000000):06d}"
     pend["exp"] = time.time() + 120
     pend["tries"] = 0
     pend["locked"] = False
     session["reg_pending"] = pend
+    session.modified = True
     return redirect("/register")
 
 
@@ -122,11 +124,13 @@ def login_phone_resend():
     if pend and pend.get("locked"): pend["tries"] = 4
     if not pend:
         return redirect("/login")
+    pend = dict(pend)  # کپی تا session تغییر را detect کند
     pend["code"] = f"{secrets.randbelow(1000000):06d}"
     pend["exp"] = time.time() + 120
     pend["tries"] = 0
     pend["locked"] = False
     session["login_pending"] = pend
+    session.modified = True
     return redirect("/login/phone")
 
 
@@ -154,8 +158,8 @@ def register():
                 toast("error", "جلسه منقضی شد؛ دوباره شروع کنید.", "ثبت‌نام ناموفق")
                 return redirect("/register")
             if pend.get("tries", 0) >= 4:
-                pend["locked"] = True; pend["code"] = ""; session["reg_pending"] = pend
-                return render(_read("auth_verify.html"), phone=pend["phone"], error="کد باطل شد؛ ارسال مجدد را بزن.",
+                pend["locked"] = True; session["reg_pending"] = pend; session.modified = True
+                return render(_read("auth_verify.html"), demo_code=pend["code"], phone=pend["phone"], error="کد باطل شد؛ ارسال مجدد را بزن.",
                                             otp_action="/register", otp_submit="ثبت‌نام ←", otp_desc="کد تأیید ثبت‌نام",
                                             otp_resend_url="/register/resend", otp_cancel_url="/")
             if not _otp_eq(code, pend.get("code", "")):
@@ -225,13 +229,13 @@ def login_phone():
     if not pend:
         return redirect("/login")
     if _time.time() > pend.get("exp", 0):
-        return render(_read("auth_otp.html"), phone_mask=_mask(pend["phone"]), error="کد منقضی شد؛ ارسال مجدد را بزن.", otp_action="/login/phone", otp_submit="ورود ←", otp_desc="کد یک‌بار مصرف ورود", otp_resend_url="/login/phone/resend", otp_cancel_url="/login")
+        return render(_read("auth_otp.html"), phone_mask=_mask(pend["phone"]), error="کد منقضی شد؛ ارسال مجدد را بزن.", otp_action="/login/phone", otp_submit="ورود ←", otp_desc="کد یک‌بار مصرف ورود", otp_resend_url="/login/phone/resend", otp_cancel_url="/login", otp_dead=True)
     if request.method == "POST":
         ip = client_ip()
         code = request.form.get("code", "").strip()
         if pend.get("tries", 0) >= 4:
-            pend["locked"] = True; pend["code"] = ""; session["login_pending"] = pend
-            return render(_read("auth_otp.html"), phone_mask=_mask(pend["phone"]), error="کد باطل شد؛ ارسال مجدد را بزن.",
+            pend["locked"] = True; session["login_pending"] = pend; session.modified = True
+            return render(_read("auth_otp.html"), demo_code=pend["code"], phone_mask=_mask(pend["phone"]), error="کد باطل شد؛ ارسال مجدد را بزن.",
                                             otp_action="/login/phone", otp_submit="ورود ←", otp_desc="کد یک‌بار مصرف ورود",
                                             otp_resend_url="/login/phone/resend", otp_cancel_url="/login")
         if not _otp_eq(code, pend.get("code", "")):

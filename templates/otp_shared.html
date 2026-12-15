@@ -2,8 +2,8 @@
 {% set now_ts = now_ts|default(0) %}
 {% set otp_rem = otp_rem|default(120) %}
 {% set otp_dev = otp_dev|default(false) %}
-{% set otp_dead = error and ("باطل" in error or "منقضی" in error) %}
-{% set seconds_left = seconds_left|default(otp_rem|default(120)) %}
+{% set otp_dead = otp_dead|default(error and ("باطل" in error or "منقضی" in error)) %}
+{% set seconds_left = ((otp_pend.exp - now_ts)|round|int) if (otp_pend and otp_pend.exp) else (seconds_left|default(otp_rem|default(120))) %}
 {% if seconds_left < 0 %}{% set seconds_left = 0 %}{% endif %}
 {% set demo_code = demo_code|default((otp_pend.code if (otp_dev and otp_pend and otp_pend.code is defined and not otp_dead) else none)) %}
 <div class="ot-wrap">

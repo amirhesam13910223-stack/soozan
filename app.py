@@ -104,9 +104,8 @@ def _inject_nav_user():
 @app.before_request
 def admin_local_only():
     """گیت دسترسی تفکیک‌شده:
-    - /manage = پنل مدیریت فایلِ مالک (راز = کد مدیریت) ⇒ از هر جا با HTTPS مجاز؛
-      امنیتش بر عهده‌ی کد مدیریت + rate limit است.
-    - /admin  = پنل ادمین پلتفرم (فاز ۳) ⇒ فقط از همان دستگاه (Host+IP محلی).
+    - /manage = پنل مدیریت فایل مالک (راز = کد مدیریت) ⇒ از هر جا با HTTPS مجاز.
+    - /admin  = پنل ادمین پلتفرم (فاز ۳) ⇒ فقط همان دستگاه (Host+IP محلی).
     """
     from flask import abort
     if request.path == "/admin" or request.path.startswith("/admin/"):
@@ -114,7 +113,6 @@ def admin_local_only():
         ip = (request.remote_addr or "").split(",")[0].strip()
         if not (host in ("127.0.0.1", "localhost", "::1") and ip in ("127.0.0.1", "::1")):
             abort(404)
-
 
 @app.route("/assets/<path:path>")
 def assets(path):

@@ -1,0 +1,75 @@
+Traceback (most recent call last):
+  File "/data/data/com.termux/files/usr/lib/python3.14/site-packages/requests/models.py", line 1116, in json
+    return complexjson.loads(self.text, **kwargs)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/data/data/com.termux/files/usr/lib/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/data/data/com.termux/files/usr/lib/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/data/com.termux/files/usr/lib/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/data/data/com.termux/files/home/soozan/test_full_regression.py", line 489, in main
+    files = test_4_upload(s)
+  File "/data/data/com.termux/files/home/soozan/test_full_regression.py", line 236, in test_4_upload
+    j = r.json()
+  File "/data/data/com.termux/files/usr/lib/python3.14/site-packages/requests/models.py", line 1120, in json
+    raise RequestsJSONDecodeError(e.msg, e.doc, e.pos)
+requests.exceptions.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+[1m[94m
+════════════════════════════════════════════════════════════
+  🔥 تست جامع یکپارچه سوزان
+════════════════════════════════════════════════════════════
+[0m
+[1m🔧 راه‌اندازی سرور تست...[0m
+  [92m✓[0m سرور آماده شد (4 ثانیه)
+
+[1m[94m────────────────────────────────────────────────────────────[0m
+[1m[94m  ۱. سلامت سرور و پیکربندی[0m
+[1m[94m────────────────────────────────────────────────────────────[0m
+  [92m✓[0m /health کار می‌کند (phase=2)
+  [92m✓[0m هدر X-Content-Type-Options: nosniff
+  [92m✓[0m هدر X-Frame-Options: DENY
+  [92m✓[0m هدر Content-Security-Policy فعال است
+  [92m✓[0m هدر Referrer-Policy فعال است
+  [92m✓[0m سرور در حالت DEV_MODE اجرا شده (برای تست محلی)
+
+[1m[94m────────────────────────────────────────────────────────────[0m
+[1m[94m  ۲. امنیت پایه (فاز A)[0m
+[1m[94m────────────────────────────────────────────────────────────[0m
+  [92m✓[0m session_key با KEK خام متفاوت است
+  [92m✓[0m طول session_key ۳۲ بایت است
+  [92m✓[0m session_key کش می‌شود
+  [92m✓[0m فرمت هش رمز: scrypt$salt$hash
+  [92m✓[0m رمز صحیح تأیید می‌شود
+  [92m✓[0m رمز غلط رد می‌شود
+  [92m✓[0m فرمت قدیمی رد می‌شود
+
+[1m[94m────────────────────────────────────────────────────────────[0m
+[1m[94m  ۳. احراز هویت[0m
+[1m[94m────────────────────────────────────────────────────────────[0m
+  [92m✓[0m ثبت‌نام موفق
+  [91m✗[0m ورود خطا: 200
+  [92m✓[0m ورود با رمز اشتباه رد شد
+
+[1m[94m────────────────────────────────────────────────────────────[0m
+[1m[94m  ۴. آپلود و ویزارد[0m
+[1m[94m────────────────────────────────────────────────────────────[0m
+  [91m✗[0m خطای غیرمنتظره: Expecting value: line 1 column 1 (char 0)
+
+[1m🧹 سرور بسته شد[0m
+
+[1m════════════════════════════════════════════════════════════
+  نتیجه نهایی:[0m
+    [92m✓ موفق: 15[0m
+    [91m✗ شکست: 2[0m
+    [93m⚠ هشدار: 0[0m
+[1m════════════════════════════════════════════════════════════[0m
+
+[91m[1m⚠️  2 تست شکست خورد. باید بررسی شود.[0m

@@ -136,6 +136,7 @@ def test_2_auth():
 
     # ── ثبت‌نام دومرحله‌ای ──
     s = requests.Session()
+    s.get(f"{BASE}/test/clear-ban")   # پاک‌سازی بن/rate سرور از اجرای قبلی
     r = s.post(f"{BASE}/register", data={
         "username": username,
         "password": password,
@@ -369,7 +370,7 @@ def test_5_manage(results):
     
     admin_code = results["image"]["admin_code"]
     
-    # ورود به پنل: کد مدیریت → کد پیامکی به مالک → پنل
+    # ورود به پنل: کد مدیریت → کد پیامکی به مالک → پنل (قرارداد فعلی)
     ms = requests.Session()
     r = ms.post(f"{BASE}/manage", data={"admin_code": admin_code})
     m2 = re.search(r'data-demo-code="(\d{6})"', r.text)

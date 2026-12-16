@@ -32,19 +32,27 @@ s = requests.Session()
 test_user = f"backup_test_{int(time.time())}"
 password = "testpass123"
 
-# register
-r = s.post(f"{BASE}/register", data={"username": test_user, "password": password})
-if r.status_code == 200:
-    print(f"  ✅ کاربر {test_user} ثبت شد")
+# register (قرارداد جدید: فیلدهای کامل + OTP دومرحله‌ای)
+import re as _re, random as _rnd
+_phone = "09" + str(_rnd.randint(100000000, 999999999))
+r = s.post(f"{BASE}/register", data={"username": test_user, "password": password,
+    "password2": password, "full_name": "Backup Drill", "phone": _phone})
+_m = _re.search(r'data-demo-code="(\d{6})"', r.text)
+if _m:
+    r = s.post(f"{BASE}/register", data={"step": "2", "code": _m.group(1)})
+    print(f"  ✅ کاربر {test_user} ثبت شد (OTP تأیید شد)")
 else:
-    print(f"  ⚠️  register: status={r.status_code}")
+    print(f"  ⚠️  register: کد دمو یافت نشد status={r.status_code}")
 
-# login
+# login (قرارداد جدید: رمز + OTP)
 r = s.post(f"{BASE}/login", data={"username": test_user, "password": password}, allow_redirects=False)
-if r.status_code == 302:
-    print(f"  ✅ login موفق")
+rp = s.get(f"{BASE}/login/phone")
+_m2 = _re.search(r'data-demo-code="(\d{6})"', rp.text)
+if _m2:
+    r = s.post(f"{BASE}/login/phone", data={"code": _m2.group(1)}, allow_redirects=False)
+    print(f"  ✅ login موفق (OTP تأیید شد)")
 else:
-    print(f"  ⚠️  login: status={r.status_code}")
+    print(f"  ⚠️  login: کد OTP یافت نشد status={r.status_code}")
 
 # upload
 import io

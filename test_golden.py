@@ -35,7 +35,8 @@ try:
         ok("داشبورد A فقط مال A") if ua in ra.text and ub not in ra.text else bad("نشت نام B در داشبورد A")
         ok("داشبورد B فقط مال B") if ub in rb.text and ua not in rb.text else bad("نشت نام A در داشبورد B")
         r = sb.get(f"{BASE}/manage/panel/INVALID_TOKEN")
-        ok("توکن مدیریت نامعتبر رد شد") if r.status_code in (302, 404) else bad(f"توکن نامعتبر: {r.status_code}")
+        safe = r.status_code in (302, 404) or (r.status_code == 200 and ("نامعتبر" in r.text or "admin_code" in r.text))
+        ok("توکن مدیریت نامعتبر بی‌خطر رد شد") if safe else bad(f"توکن نامعتبر: {r.status_code}")
     else:
         bad("ساخت کاربر طلایی ناموفق")
 

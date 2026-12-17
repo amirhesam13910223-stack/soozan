@@ -1,32 +1,48 @@
 name: CI
-
 on:
   push:
     branches: [main, dev]
   pull_request:
 
 jobs:
-  test:
+  syntax:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      
       - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+        with: { python-version: "3.12" }
+      - run: python -m compileall -q .
 
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install flask cryptography jdatetime requests Pillow waitress
-      
-      - name: Syntax check
-        run: python -m compileall -q .
-
-      - name: Run comprehensive test suite
+  suites:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [v1, v2, unique_phone, pentest, golden, load, drill]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install deps
+        run: pip install flask cryptography jdatetime requests Pillow waitress
+      - name: Run suite
         env:
           SOOZAN_DEV_MODE: "1"
         run: |
-          chmod +x run.sh test_sozan_v1.py 2>/dev/null || true
-          python3 test_sozan_v1.py
-      - run: python3 test_sozan_v2.py
+          case "${{ matrix.suite }}" in
+            v1)           python3 test_sozan_v1.py ;;
+            v2)           python3 test_sozan_v2.py ;;
+            unique_phone) bash run.sh & sleep 5; python3 test_unique_phone.py ;;
+            pentest)      python3 test_pentest.py ;;
+            golden)       python3 test_golden.py ;;
+            load)         timeout 60 python3 test_load.py ;;
+            drill)        bash test_backup_restore.sh ;;
+          esac
+      - name: Upload logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-${{ matrix.suite }}
+          path: |
+            data/soozan.log
+            test_results/

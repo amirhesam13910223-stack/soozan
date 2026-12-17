@@ -74,7 +74,7 @@ def gate():
                     session.clear()
         except Exception:
             pass
-    if Security.is_banned(ip):
+    if request.path != "/health" and Security.is_banned(ip):
         audit("BLOCKED_BANNED", ip, request.path)
         return "403 Forbidden", 403
 

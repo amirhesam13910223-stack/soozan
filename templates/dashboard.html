@@ -51,9 +51,7 @@
         <span>🕒 {{ f.created_persian | default('—') }}</span>
       </div>
       <div class="df-actions">
-        <a class="btn btn-ghost btn-sm" href="/v/{{ f.uid }}" target="_blank" rel="noopener">🔗 مشاهده</a>
-        <button type="button" class="btn btn-ghost btn-sm" data-copylink="{{ f.uid }}">📋 کپی لینک</button>
-        <button type="button" class="btn btn-ghost btn-sm" data-share="{{ f.uid }}">📱 اشتراک</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-copyuid="{{ f.uid }}">📋 کپی آیدی</button>
       </div>
     </div>
     {% endfor %}
@@ -66,4 +64,16 @@
     </div>
   {% endif %}
 </div>
+<script nonce="{{ nonce }}">
+document.addEventListener('click', function(e){
+  var c = e.target.closest('[data-copyuid]');
+  if (c) {
+    var id = c.getAttribute('data-copyuid');
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(id); }
+    else { var t = document.createElement('textarea'); t.value = id; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+    c.textContent = '✅ کپی شد';
+    setTimeout(function(){ c.textContent = '📋 کپی آیدی'; }, 1500);
+  }
+});
+</script>
 {% endblock %}

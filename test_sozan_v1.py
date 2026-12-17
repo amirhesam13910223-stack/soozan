@@ -416,6 +416,14 @@ def test_6_security():
 # ═══════════════════════════════════════════════════════════
 # بخش ۷: کلید ارشد (بدون تداخل)
 # ═══════════════════════════════════════════════════════════
+def _cleanup_ban():
+    try:
+        requests.get(f"{BASE}/test/clear-ban", timeout=5)
+    except Exception:
+        pass
+
+    _cleanup_ban()
+
 def test_7_master_key():
     section("۷. کلید ارشد و ساختار فایل")
     

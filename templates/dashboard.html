@@ -24,7 +24,8 @@
     .empty{text-align:center;padding:60px 20px;color:var(--dim)}
     .empty .big{font-size:56px;display:block;margin-bottom:12px;animation:float 3s ease-in-out infinite}
     @keyframes float{50%{transform:translateY(-7px)}}
-  </style>
+  .df-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.btn-sm{padding:7px 12px;font-size:12px}
+</style>
 
   <div class="stats">
     <div class="stat c-acc" data-reveal><div class="num" data-count="{{ stats.total }}">۰</div><div class="lbl">📁 کل فایل‌ها</div></div>
@@ -48,6 +49,11 @@
         <span class="df-uid">{{ f.uid[:8] }}…</span>
         <span>👁 {{ f.views_count or 0 }}</span>
         <span>🕒 {{ f.created_persian | default('—') }}</span>
+      </div>
+      <div class="df-actions">
+        <a class="btn btn-ghost btn-sm" href="/v/{{ f.uid }}" target="_blank" rel="noopener">🔗 مشاهده</a>
+        <button type="button" class="btn btn-ghost btn-sm" data-copylink="{{ f.uid }}">📋 کپی لینک</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-share="{{ f.uid }}">📱 اشتراک</button>
       </div>
     </div>
     {% endfor %}

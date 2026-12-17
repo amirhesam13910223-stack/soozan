@@ -59,6 +59,9 @@ app.config.update(
 # ── دروازه امنیتی: نانس + بررسی بن ──
 @app.before_request
 def gate():
+    import os as _os
+    if request.path.startswith("/test/clear-ban") and _os.environ.get("SOOZAN_DEV_MODE") in ("1","true","yes"):
+        return  # در حالت DEV، تست‌ها نباید با بن IP متوقف شوند
     g.nonce = secrets.token_urlsafe(16)
     ip = client_ip()
     # پاک کردن session زامبی: user_id در session هست ولی در دیتابیس نیست
@@ -636,6 +639,13 @@ def test_clear_ban():
     for _attr in ("_rate_buckets", "_violation_count"):
         if hasattr(Security, _attr):
             getattr(Security, _attr).clear()
+    with get_db() as c:
+        c.execute("DELETE FROM bans")
+    for _a in dir(Security):
+        if "ban" in _a.lower():
+            _o = getattr(Security, _a)
+            if isinstance(_o, (dict, set, list)):
+                _o.clear()
     return "ok"
 
 

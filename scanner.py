@@ -206,6 +206,55 @@ MALWARE_FAIL_MODE: str = os.environ.get("SOOZAN_MALWARE_MODE", "fail-closed")
 _DEFAULT_SCANNER: Optional[MalwareScanner] = None
 
 
+
+# ─── لایه عمیق: همه خانواده‌ها (EICAR/binary/PDF/web/zip-bomb/spoof) ───
+EICAR_SIGNATURE = b"EICAR-STANDARD-ANTIVIRUS-TEST-FILE"
+BINARY_SIGS = [(b"MZ", "PE executable"), (b"\x7fELF", "ELF executable"),
+               (b"\xca\xfe\xba\xbe", "Mach-O fat"), (b"\xcf\xfa\xed\xfe", "Mach-O 64")]
+PDF_BAD = [rb"/JavaScript", rb"/JS\b", rb"/OpenAction", rb"/Launch", rb"/EmbeddedFile"]
+WEB_BAD = [rb"<script", rb"onload\s*=", rb"javascript:", rb"<iframe"]
+
+def deep_scan(data: bytes, filename: str = "", family: str = "text") -> ScanResult:
+    threats = []
+    if EICAR_SIGNATURE in data:
+        threats.append("EICAR test signature")
+    for sig, desc in BINARY_SIGS:
+        if data.startswith(sig):
+            threats.append(desc)
+    if family == "pdf" or data.startswith(b"%PDF"):
+        for pat in PDF_BAD:
+            if re.search(pat, data, re.IGNORECASE):
+                threats.append("PDF active content: " + pat.decode())
+    if family in ("text", "image") or data.lstrip()[:1] == b"<":
+        for pat in WEB_BAD:
+            if re.search(pat, data[:200000], re.IGNORECASE):
+                threats.append("web active content: " + pat.decode())
+    if data.startswith(b"PK"):
+        import zipfile, io as _io
+        try:
+            infos = zipfile.ZipFile(_io.BytesIO(data)).infolist()
+            total = sum(i.file_size for i in infos)
+            comp = sum(i.compress_size for i in infos) or 1
+            if len(infos) > 1000 or total > 200 * 1024 * 1024 or (total / comp) > 100:
+                threats.append("zip bomb characteristics")
+        except Exception:
+            threats.append("corrupt/hidden archive")
+    try:
+        from core import sniff_mime
+        _m, real_family = sniff_mime(data, filename)
+        ext = Path(filename).suffix.lower()
+        ext_family = {".jpg": "image", ".jpeg": "image", ".png": "image", ".gif": "image",
+                      ".mp3": "audio", ".wav": "audio", ".flac": "audio", ".pdf": "pdf"}.get(ext)
+        if ext_family and real_family != ext_family:
+            threats.append(f"extension spoof: {ext} claims {ext_family}, content={real_family}")
+    except Exception:
+        pass
+    if threats:
+        return ScanResult(safe=False, scanner_name="DeepScan", threats=threats,
+                          detail=f"{len(threats)} deep threat(s)")
+    return ScanResult(safe=True, scanner_name="DeepScan")
+
+
 def get_scanner() -> MalwareScanner:
     """دریافت اسکنر فعال (ترتیب اولویت: ClamAV > Pattern)"""
     global _DEFAULT_SCANNER
@@ -228,15 +277,16 @@ def scan_file(data: bytes, filename: str = "", family: str = "text") -> ScanResu
     :param family: خانواده فایل (image/audio/pdf/text)
     :return: نتیجه اسکن
     """
-    # فقط فایل‌های متنی/کد اسکن می‌شوند
+    # لایه عمیق برای همه خانواده‌ها
+    deep = deep_scan(data, filename, family)
+    if not deep.safe:
+        return deep
+    # لایه الگو فقط برای متن/کد
     if family not in ("text",):
-        return ScanResult(safe=True, scanner_name="skip", detail=f"family={family} skipped")
-
-    # بررسی پسوند هم به‌عنوان لایه اضافی
+        return ScanResult(safe=True, scanner_name="DeepScan", detail=f"family={family} deep-only")
     ext = Path(filename).suffix.lower()
     if ext in SKIP_EXTENSIONS:
-        return ScanResult(safe=True, scanner_name="skip", detail=f"extension={ext} skipped")
-
+        return ScanResult(safe=True, scanner_name="DeepScan", detail=f"extension={ext} deep-only")
     scanner = get_scanner()
     return scanner.scan(data, filename)
 

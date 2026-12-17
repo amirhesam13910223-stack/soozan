@@ -166,6 +166,12 @@ def api_upload():
         audit("UPLOAD_BAD_TYPE", ip, f"filename={filename}")
         return jsonify(ok=False, error="نوع فایل پشتیبانی نمی‌شود"), 415
 
+    # اسکن واقعی بدافزار قبل از ذخیره
+    scan_res = scan_file(data, filename, family)
+    if should_block_upload(scan_res):
+        audit("UPLOAD_BLOCKED", ip, f"filename={filename} threats={scan_res.threats}")
+        return jsonify(ok=False, error="فایل مشکوک/آلوده است و پذیرفته نمی‌شود"), 422
+
     # اعتبارسنجی تنظیمات
     try:
         settings = _parse_settings(request.form)
